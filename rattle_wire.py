@@ -346,7 +346,7 @@ class Codec:
             json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=_unique)
         )
 
-    def instruction(self, name, args, accounts):
+    def instruction(self, name: str, args: dict, accounts: dict[str, str]) -> dict:
         """Build a JSON-ready instruction with ordered, validated account metas."""
         spec = _lookup(self.names, name, "instruction")
         _require("accounts" in spec, "missing account schema")
@@ -391,7 +391,7 @@ class Codec:
             Pubkey.from_string(program_id), bytes.fromhex(ix["data"]), metas
         )
 
-    def event(self, log):
+    def event(self, log: str) -> dict:
         """Read a single Program data line or its base64 payload."""
         _require(isinstance(log, str), "expected event text")
         data = _base64(log.removeprefix("Program data: "))
@@ -405,7 +405,7 @@ class Codec:
             raise ValueError("trailing event data")
         return {"name": spec["name"], "fields": fields}
 
-    def account(self, name, data):
+    def account(self, name: str, data: bytes) -> dict:
         """Read a typed account with an 8-byte discriminator and explicit C offsets."""
         spec = _lookup(self.accounts, name, "account")
         if (
@@ -453,14 +453,16 @@ class Codec:
 
         return fields(spec, 8, 0)
 
-    def encode(self, name, args):
+    def encode(self, name: str, args: dict) -> bytes:
+        """Encode exactly the named arguments, including the dispatcher tag."""
         spec = _lookup(self.names, name, "instruction")
         cursor = _Cursor(self.types)
         cursor.integer("tag", "u8", spec["discriminator"])
         cursor.fields(name, spec["args"], args)
         return bytes(cursor.buf)
 
-    def inspect(self, data):
+    def inspect(self, data: bytes) -> tuple[dict, list[tuple[int, str, str]]]:
+        """Decode and trace byte offsets, field paths and hexadecimal values."""
         if not isinstance(data, bytes) or len(data) > LIMIT:
             raise ValueError("expected up to 65536 bytes")
         cursor = _Cursor(self.types, data)
@@ -474,7 +476,8 @@ class Codec:
             raise ValueError(f"trailing data at byte {cursor.pos}")
         return {"name": name, "args": args}, cursor.rows
 
-    def decode(self, data):
+    def decode(self, data: bytes) -> dict:
+        """Decode one entire instruction into name and args."""
         return self.inspect(data)[0]
 
 

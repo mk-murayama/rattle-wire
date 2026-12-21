@@ -64,7 +64,7 @@ Generate your own JSON with `rattlec build program.rt --idl program.json -o prog
 | vec, array | List of elements |
 | defined | Object with exactly the declared fields |
 
-Decoding rejects trailing bytes, malformed flags, invalid UTF-8 and truncation. Processing limits are 65,536 bytes, 65,536 visited values and 32 nesting levels. Transaction size and program-specific limits still apply. The codec cannot validate the accounts you supply or determine which program produced a payload.
+Decoding rejects trailing bytes, malformed flags, invalid UTF-8 and truncation. Processing limits are 65,536 bytes, 65,536 visited values and 32 nesting levels. Transaction size and program-specific limits still apply. The codec cannot verify on-chain account state or determine which program produced a payload.
 
 ### Build an unsigned instruction
 
@@ -97,6 +97,8 @@ The public Python surface is `Codec(idl)`, `Codec.load(path)`, `encode`, `decode
 
 For the optional VM test, use Python 3.12 in a virtual environment and Rust with Cargo. The [fixture](examples/route.rt) logs decoded fields. The test compares them with expectations for 52 calls and checks that the dispatcher refuses all 23 truncated prefixes of the example.
 
+It also changes **every byte of the 23-byte reference instruction to every other value**. All 5,865 substitutions must match LiteSVM's acceptance decision. Accepted bytes must re-encode identically, and the logged summary must match the decoded arguments. This covers one reference instruction, not all possible programs.
+
 ```sh
 cargo install --locked --git https://github.com/RattleSolana/rattlec --rev eee9c6df9c64ac21383cff5d95dbcc9b195991e5 rattlec
 python3 -m pip install solders==0.29.0
@@ -104,10 +106,10 @@ rattlec build examples/route.rt --strict -o route.so --idl examples/route.json
 python3 verify_vm.py
 ```
 
-Independent project. MIT licensed.
-
 ### Read accounts and events
 
 The [Gate walkthrough](https://github.com/mk-murayama/rattle-kit/tree/v0.1.0/gate) includes an example event. Use `event` with a single base64 payload or a quoted `Program data: ...` log line. Use `account TYPE BASE64` with the raw account bytes encoded in base64. The Python equivalents are `codec.event(log)` and `codec.account("Gate", raw_bytes)`.
 
 The account reader checks the type discriminator and minimum size, then follows explicit field offsets. It supports integers, booleans, pubkeys, fixed bytes, inline layouts, fixed arrays and bounded lists of supported elements. References and custom discriminator overrides are outside its scope. Extra account space is allowed. Check the account owner, transaction success and emitting program separately before trusting data.
+
+Independent project. [MIT license](LICENSE).

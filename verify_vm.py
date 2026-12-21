@@ -48,3 +48,45 @@ for i in range(len(golden)):
         out.err()
     ), out
 print("52 valid instructions accepted and 23 truncated instructions rejected")
+
+
+# Compare every one-byte substitution of the fixed route to the compiled
+# dispatcher. A single leg makes the fixture's volume sum overflow-free.
+def compare_to_vm(data):
+    try:
+        result = codec.decode(data)
+    except ValueError:
+        result = None
+    out = send(Instruction(program, data, [AccountMeta(payer.pubkey(), True, False)]))
+    if result is None:
+        assert isinstance(out, FailedTransactionMetadata), (data.hex(), out)
+        expected = 100 if data[0] not in (7, 9) else 101
+        assert f"Custom({expected})" in str(out.err()), (data.hex(), out.err())
+    else:
+        assert not isinstance(out, FailedTransactionMetadata), (data.hex(), out)
+        assert codec.encode(**result) == data
+        args = result["args"]
+        values = [
+            len(args["legs"]),
+            sum(leg["amount"] for leg in args["legs"]),
+            args["limit"] or 0,
+            len(args["memo"].encode()),
+            0,
+        ]
+        assert "Program log: " + ", ".join(map(hex, values)) in out.logs(), (
+            data.hex(),
+            out,
+        )
+    return result is not None
+
+
+valid = 0
+for offset, old in enumerate(golden):
+    for byte in range(256):
+        if byte == old:
+            continue
+        changed = golden[:offset] + bytes([byte]) + golden[offset + 1 :]
+        valid += compare_to_vm(changed)
+print(
+    f"All {len(golden) * 255} single-byte substitutions matched LiteSVM ({valid} valid)"
+)
