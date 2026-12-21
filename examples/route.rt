@@ -1,0 +1,32 @@
+#![dialect(Rust)]
+// A read-only wire format exercise. Log a summary of a proposed route.
+#[accounts]
+struct Viewer {
+    #[signer]
+    user: Account,
+}
+
+#[repr(C, packed)]
+struct Leg {
+    market: u16,
+    amount: u64,
+    buy: bool,
+}
+
+#[instruction(7)]
+fn route(a: &Viewer, legs: Vec<Leg>, limit: Option<u64>, memo: &str) -> u64 {
+    let mut volume = 0u64;
+    let mut i = 0;
+    while i < legs.len() {
+        volume += legs[i].amount;
+        i += 1;
+    }
+    sol::log_u64(legs.len(), volume, limit.unwrap_or(0), memo.len(), 0);
+    0
+}
+
+#[instruction(9)]
+fn identify(a: &Viewer, owner: Pubkey, tag: [u8; 4], payload: &[u8], delta: i32) -> u64 {
+    sol::log_u64(owner[0] as u64, tag[3] as u64, payload.len(), delta as u64, 0);
+    0
+}

@@ -1,0 +1,68 @@
+{
+  "idl": "rattle/0.1",
+  "name": "route",
+  "instructions": [
+    {
+      "name": "route",
+      "discriminator": 7,
+      "accounts": [
+        { "name": "user", "signer": true, "writable": false }
+      ],
+      "args": [
+        { "name": "legs", "type": { "vec": { "defined": "Leg" } } },
+        { "name": "limit", "type": { "option": "u64" } },
+        { "name": "memo", "type": "string" }
+      ]
+    },
+    {
+      "name": "identify",
+      "discriminator": 9,
+      "accounts": [
+        { "name": "user", "signer": true, "writable": false }
+      ],
+      "args": [
+        { "name": "owner", "type": "pubkey" },
+        { "name": "tag", "type": { "bytes": 4 } },
+        { "name": "payload", "type": "bytes" },
+        { "name": "delta", "type": "i32" }
+      ]
+    }
+  ],
+  "accounts": [],
+  "layouts": [],
+  "events": [],
+  "errors": [
+    { "code": 100, "name": "UnknownInstruction", "msg": "The first byte of the instruction data names no instruction" },
+    { "code": 101, "name": "InstructionDataLength", "msg": "The instruction data's length isn't what the arguments need" },
+    { "code": 2000, "name": "NotEnoughAccounts", "msg": "Fewer accounts than the instruction declares" },
+    { "code": 2001, "name": "DuplicateAccount", "msg": "A declared account is passed twice" },
+    { "code": 2002, "name": "MissingSignature", "msg": "An account that must sign didn't" },
+    { "code": 2003, "name": "NotWritable", "msg": "An account that must be writable was passed read-only" },
+    { "code": 2004, "name": "WrongOwner", "msg": "An account has the wrong owner" },
+    { "code": 2005, "name": "DataTooSmall", "msg": "An account's data is smaller than its type" },
+    { "code": 2006, "name": "WrongAddress", "msg": "An account isn't the address it must be" },
+    { "code": 2007, "name": "WrongDiscriminator", "msg": "An account's data doesn't start with its type's discriminator" },
+    { "code": 2008, "name": "WrongSeeds", "msg": "An account isn't the address of its seeds" },
+    { "code": 2009, "name": "WrongMint", "msg": "A token account is of another mint" },
+    { "code": 2010, "name": "WrongAuthority", "msg": "A token account is owned by someone else" },
+    { "code": 2011, "name": "WrongAccountType", "msg": "A mint or token account isn't one" },
+    { "code": 2012, "name": "NotInitialized", "msg": "A mint or token account isn't initialized" },
+    { "code": 2013, "name": "Frozen", "msg": "A token account is frozen" },
+    { "code": 2014, "name": "DiscriminatorAlreadySet", "msg": "An account to initialize already has a discriminator" },
+    { "code": 2015, "name": "AccountInUse", "msg": "An account to create already has data or an owner other than the system program" },
+    { "code": 2016, "name": "CloseIntoItself", "msg": "An account to close is also the one to receive its lamports" },
+    { "code": 2017, "name": "HasOneMismatch", "msg": "An account's data doesn't hold the key of the account it names" },
+    { "code": 2018, "name": "ConstraintFailed", "msg": "An account's #[constraint] doesn't hold" },
+    { "code": 2019, "name": "ReallocTooLarge", "msg": "An account would grow by more than 10,240 bytes in one instruction, or shrink below its type" }
+  ],
+  "types": [
+    { "name": "Leg", "fields": [{ "name": "market", "type": "u16" }, { "name": "amount", "type": "u64" }, { "name": "buy", "type": "bool" }] }
+  ],
+  "encoding": {
+    "instruction": "discriminator as 1 byte, then each argument in order as Borsh encodes it: integers little-endian, packed with no padding",
+    "bool": "1 byte, 0 or 1",
+    "bytes": "a u32 length, then the bytes; a string's must be UTF-8",
+    "option": "1 byte, 0 (None) or 1 (Some, then the value)",
+    "vec": "a u32 count, then the elements"
+  }
+}
