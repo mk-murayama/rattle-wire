@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rattle-wire"
+version = "1.0.0"
+requires-python = ">=3.10"
+description = "Offline Python SDK and CLI for native Rattle instruction data, accounts and events on Solana"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["rattle", "solana", "borsh", "idl", "solders"]
+
+[project.optional-dependencies]
+solana = ["solders==0.29.0"]
+
+[project.scripts]
+rattle-wire = "rattle_wire:main"
+
+[project.urls]
+Repository = "https://github.com/mk-murayama/rattle-wire"
+Issues = "https://github.com/mk-murayama/rattle-wire/issues"
+
+[tool.setuptools]
+py-modules = ["rattle_wire"]

@@ -144,7 +144,7 @@ class WireTests(unittest.TestCase):
 
 class AccountTests(unittest.TestCase):
     def setUp(self):
-        self.codec = Codec(json.loads((ROOT.parent / "gate/gate.json").read_text()))
+        self.codec = Codec(json.loads((ROOT / "examples/gate.json").read_text()))
         self.tag = bytes(self.codec.accounts["Gate"]["discriminator"])
 
     def test_account_offsets(self):

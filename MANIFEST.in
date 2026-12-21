@@ -1,0 +1,2 @@
+recursive-include examples *.json *.rt
+include test_wire.py test_sdk.py verify_vm.py

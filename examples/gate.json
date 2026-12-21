@@ -1,0 +1,82 @@
+{
+  "idl": "rattle/0.1",
+  "name": "gate",
+  "instructions": [
+    {
+      "name": "open",
+      "discriminator": 0,
+      "accounts": [
+        { "name": "authority", "signer": true, "writable": false },
+        { "name": "gate", "signer": true, "writable": true, "owner": "program", "data": "Gate", "init": true }
+      ],
+      "args": [
+        { "name": "capacity", "type": "u64" }
+      ]
+    },
+    {
+      "name": "scan",
+      "discriminator": 1,
+      "accounts": [
+        { "name": "authority", "signer": true, "writable": false },
+        { "name": "gate", "signer": false, "writable": true, "owner": "program", "data": "Gate", "hasOne": ["authority"] }
+      ],
+      "args": [
+        { "name": "ticket", "type": "u64" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Gate",
+      "discriminator": [13, 25, 212, 153, 150, 57, 225, 171],
+      "size": 80,
+      "fields": [
+        { "name": "authority", "type": "pubkey", "offset": 0 },
+        { "name": "capacity", "type": "u64", "offset": 32 },
+        { "name": "admitted", "type": "u64", "offset": 40 },
+        { "name": "seen", "type": { "defined": "bitmap::Bitmap" }, "offset": 48 }
+      ]
+    }
+  ],
+  "layouts": [
+    { "name": "bitmap::Bitmap", "size": 32, "align": 8, "fields": [{ "name": "words", "type": { "array": ["u64", 4] }, "offset": 0 }] }
+  ],
+  "events": [
+    { "name": "Admitted", "discriminator": [40, 117, 134, 192, 253, 5, 247, 243], "fields": [{ "name": "gate", "type": "pubkey" }, { "name": "ticket", "type": "u64" }, { "name": "remaining", "type": "u64" }] }
+  ],
+  "errors": [
+    { "code": 100, "name": "UnknownInstruction", "msg": "The first byte of the instruction data names no instruction" },
+    { "code": 101, "name": "InstructionDataLength", "msg": "The instruction data's length isn't what the arguments need" },
+    { "code": 2000, "name": "NotEnoughAccounts", "msg": "Fewer accounts than the instruction declares" },
+    { "code": 2001, "name": "DuplicateAccount", "msg": "A declared account is passed twice" },
+    { "code": 2002, "name": "MissingSignature", "msg": "An account that must sign didn't" },
+    { "code": 2003, "name": "NotWritable", "msg": "An account that must be writable was passed read-only" },
+    { "code": 2004, "name": "WrongOwner", "msg": "An account has the wrong owner" },
+    { "code": 2005, "name": "DataTooSmall", "msg": "An account's data is smaller than its type" },
+    { "code": 2006, "name": "WrongAddress", "msg": "An account isn't the address it must be" },
+    { "code": 2007, "name": "WrongDiscriminator", "msg": "An account's data doesn't start with its type's discriminator" },
+    { "code": 2008, "name": "WrongSeeds", "msg": "An account isn't the address of its seeds" },
+    { "code": 2009, "name": "WrongMint", "msg": "A token account is of another mint" },
+    { "code": 2010, "name": "WrongAuthority", "msg": "A token account is owned by someone else" },
+    { "code": 2011, "name": "WrongAccountType", "msg": "A mint or token account isn't one" },
+    { "code": 2012, "name": "NotInitialized", "msg": "A mint or token account isn't initialized" },
+    { "code": 2013, "name": "Frozen", "msg": "A token account is frozen" },
+    { "code": 2014, "name": "DiscriminatorAlreadySet", "msg": "An account to initialize already has a discriminator" },
+    { "code": 2015, "name": "AccountInUse", "msg": "An account to create already has data or an owner other than the system program" },
+    { "code": 2016, "name": "CloseIntoItself", "msg": "An account to close is also the one to receive its lamports" },
+    { "code": 2017, "name": "HasOneMismatch", "msg": "An account's data doesn't hold the key of the account it names" },
+    { "code": 2018, "name": "ConstraintFailed", "msg": "An account's #[constraint] doesn't hold" },
+    { "code": 2019, "name": "ReallocTooLarge", "msg": "An account would grow by more than 10,240 bytes in one instruction, or shrink below its type" },
+    { "code": 6000, "name": "BadCapacity", "msg": "Capacity must be between 1 and 256." },
+    { "code": 6001, "name": "OutOfRange", "msg": "Ticket numbers start at zero and must be below capacity." },
+    { "code": 6002, "name": "AlreadyAdmitted", "msg": "This ticket was already scanned." }
+  ],
+  "types": [],
+  "encoding": {
+    "instruction": "discriminator as 1 byte, then each argument in order as Borsh encodes it: integers little-endian, packed with no padding",
+    "bool": "1 byte, 0 or 1",
+    "bytes": "a u32 length, then the bytes; a string's must be UTF-8",
+    "option": "1 byte, 0 (None) or 1 (Some, then the value)",
+    "vec": "a u32 count, then the elements"
+  }
+}
